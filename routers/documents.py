@@ -7,6 +7,7 @@ from typing import Annotated
 from uuid import uuid4
 
 from aws.storage import upload_file_to_s3
+from store.jobs import create_job
 from config import BUCKET_KEY, BUCKET_NAME, DESTINATIONS
 
 router = APIRouter(prefix="/documents")
@@ -29,5 +30,11 @@ async def upload_documents(
         upload_file=upload_file,
         key=s3_key,
         bucket=BUCKET_NAME
+    )
+    create_job(
+        job_id=job_id,
+        filename=upload_file.filename,
+        category=destination,
+        s3_key=s3_key
     )
     return JobCreated(job_id=job_id)
